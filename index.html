@@ -3,120 +3,608 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>彌勒真經｜猜字遊戲</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:22px 14px;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:linear-gradient(135deg,#dff4ff,#a8d8f0);display:flex;align-items:center;justify-content:center;color:#493313}
-.wrap{width:min(100%,560px)}
-.card{background:linear-gradient(145deg,#fff4c9,#f5d982);border:3px solid #d5a63b;border-radius:25px;padding:30px 20px 26px;box-shadow:0 9px 24px #547b8a55;text-align:center}
-h1{font-size:clamp(25px,6vw,34px);margin:0 0 7px;color:#8b4c13}
-.sub{font-size:14px;color:#765522;margin-bottom:20px}
-.stats{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px;font-weight:700;color:#76501b}
-.track{height:11px;background:#ead7a5;border-radius:20px;overflow:hidden;margin-bottom:23px}
-.bar{height:100%;width:0;background:linear-gradient(90deg,#e7a52a,#bd7414);transition:width .25s}
-.question-label{font-size:19px;color:#805a21;margin:8px 0 28px}
-.verse{font-size:clamp(27px,7vw,38px);font-weight:800;line-height:1.7;letter-spacing:2px;min-height:78px;color:#5c3510;word-break:break-word}
-.blank{display:inline-block;min-width:1.15em;color:#c34c20;border-bottom:3px solid #c34c20;margin:0 2px}
-.hint{font-size:17px;color:#876b3d;margin:18px 0 28px}
-.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
-.choice{border:2px solid #c58d2d;border-radius:22px;background:#fffaf0;color:#70420e;font-size:34px;font-weight:800;padding:24px 8px;cursor:pointer;box-shadow:0 3px 0 #d8b56c;transition:.15s}
-.choice:active{transform:translateY(2px);box-shadow:0 1px 0 #d8b56c}
-.choice:disabled{cursor:default;opacity:.75}
-.message{height:34px;margin:15px 0 8px;font-weight:800;font-size:19px}
-.good{color:#24813a}.bad{color:#d32626}
-.actions{display:flex;justify-content:center;gap:10px;margin-top:48px;flex-wrap:wrap}
-.action{border:0;border-radius:18px;padding:16px 30px;font-size:21px;font-weight:700;cursor:pointer;background:#8d5317;color:white}
-.action.secondary{background:#b88939}
-.footer{margin-top:22px;font-size:14px;color:#876b3d;line-height:1.6}.result{display:none}
-.result h2{font-size:27px;color:#8b4c13}
-.result-score{font-size:22px;font-weight:800;margin:18px 0}
-@media(max-width:380px){.card{padding:20px 14px}.choice{font-size:24px}}
-</style>
-</head>
-<body>
-<div class="wrap">
- <main class="card">
-  <section id="game">
-   <h1>彌勒真經</h1>
-   <div class="sub">猜字遊戲</div>
-   <div class="stats"><span id="progress">第 1 / 74 題</span></div>
-   <div class="track"><div class="bar" id="bar"></div></div>
-   <div class="question-label">請選出空格中正確的字</div>
-   <div class="verse" id="verse"></div>
-   <div class="hint">每題缺少一個字，選出正確答案即可繼續</div>
-   <div class="choices" id="choices"></div>
-   <div class="message" id="message" aria-live="polite"></div>
-   <div class="actions"><button class="action secondary" id="restart">重新開始</button></div>
-   <div class="footer" id="footer">共 74 題｜滿分 100 分｜答錯扣分</div>
-  </section>
-  <section class="result" id="result">
-   <h1>彌勒真經</h1>
-   <h2>遊戲完成！</h2>
-   <div class="result-score" id="finalScore"></div>
-   <p>您已完成全部經文題目，感謝參與</p>
-   <div class="actions"><button class="action" id="playAgain">重新開始</button></div>
-  </section>
- </main>
-</div>
-<script>
-const verses = ["佛說彌勒救苦經", "彌勒下世不非輕", "領寶齊魯靈山地", "拈花印證考三乘", "落在中原三星地", "大證四川王桃心", "天眞收圓掛聖號", "等待時至點神兵", "雲雷震開戊己土", "天下神鬼不安寧", "親在仁天中華母", "九蓮聖教歸上乘", "天花老母垂玉線", "收圓顯化在古東", "南北兩極連宗緒", "混元古冊在中央", "老母降下通天竅", "無影山前對合同", "嬰兒要想歸家去", "持念當來彌勒經", "用心持念佛來救", "朵朵金蓮去超生", "識得西來白陽子", "鄉兒點鐵化成金", "每日志心常持念", "三災八難不來侵", "要想成佛勤禮拜", "常持聰明智慧心", "休聽邪人胡說話", "牢栓意馬念無生", "老母降下眞天咒", "用心持念有神通", "滿天星斗都下世", "五方列仙下天宮", "各方城隍來對號", "報事靈童察的清", "三官慈悲大帝主", "赦罪三曹救眾生", "救苦天尊來救世", "親點文部揭地神", "八大金剛來護法", "四位菩薩救眾生", "緊領三十六員將", "五百靈官緊隨跟", "扶助彌勒成大道", "保佑鄉兒得安寧", "北方眞武為將帥", "青臉紅髮顯神通", "扯起皂旗遮日月", "頭頂森羅七寶星", "威震北方為帥首", "速請諸惡掛甲兵", "搭救原人鄉兒女", "火光落地化為塵", "四海龍王來助道", "各駕祥雲去騰空", "十方天兵護佛駕", "保佑彌勒去成功", "紅陽了道歸家去", "轉到三陽彌勒尊", "無皇敕令記下生", "收伏南閻歸正宗", "來往造下眞言咒", "傳下當來大藏經", "嬰兒姹女常持念", "邪神不敢來近身", "持念一遍神通大", "持念兩遍得超生", "持念三遍神鬼怕", "魍魎邪魔化為塵", "修持劫內尋路徑", "念起真言歸佛令", "南無天元太保", "阿彌陀佛"];
-const distractorPool = [..."佛說彌勒救苦經下世不非輕領寶齊魯靈山地拈花印證考三乘落在中原三星大證四川王桃心天眞收圓掛聖號等待時至點神兵雲雷震開戊己土天下神鬼不安寧親在仁天中華母九蓮聖教歸上乘天花老母垂玉線收圓顯化古東南北兩極連宗緒混元古冊中央降下通天竅無影山前對合同嬰兒要想家去持念當來彌勒用心來救朵朵金蓮超生識得西來白陽子鄉兒點鐵化成金每日誌心常持三災八難侵成佛勤禮拜聰明智慧休聽邪人胡說話牢栓意馬無生真咒有神通滿星斗五方列仙宮各方城隍對號報事靈童察清三官慈悲帝主赦罪曹眾生天尊救世親點文部揭地神八大金剛護法四位菩薩緊領三十六員將五百靈官隨跟扶助大道保佑安寧北方武為帥青臉紅髮顯神通扯起皂旗遮日月頭頂森羅七寶星威震帥首速請諸惡掛甲兵搭救原人女火光落地化為塵四海龍王助道各駕祥雲騰空十方天兵護佛駕成功紅陽了道歸家轉到三陽尊無皇敕令記下生收伏南閻正宗來往造下言咒傳下大藏經姹女邪神不敢近身一遍兩遍三遍神鬼怕魍魎邪魔修持劫內尋路徑念起真言佛令南無天元太保阿彌陀佛"];
-let deck=[], index=0, correctCount=0, wrongCount=0, locked=false, currentAnswer="";
-const $=id=>document.getElementById(id);
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function start(){
- deck=verses.map((v,i)=>({v,i})); index=0; correctCount=0; wrongCount=0; locked=false;
- $("game").style.display="block";$("result").style.display="none";render();
-}
-function render(){
- if(index>=deck.length){finish();return;}
- locked=false;
- const sentence=deck[index].v;
- const chars=Array.from(sentence);
- const eligible=chars.map((c,i)=>({c,i})).filter(x=>/[\u3400-\u9fff]/.test(x.c));
- const pick=eligible[Math.floor(Math.random()*eligible.length)];
- currentAnswer=pick.c;
- chars[pick.i]='<span class="blank">□</span>';
- $("verse").innerHTML=chars.join("");
- $("progress").textContent=`第 ${index+1} / ${deck.length} 題`;
- $("bar").style.width=`${index/deck.length*100}%`;
- $("message").textContent="";$("message").className="message";
- let options=[currentAnswer];
- const pool=shuffle([...new Set(distractorPool.filter(c=>c!==currentAnswer && c.trim()!==""))]);
- while(options.length<4) options.push(pool.pop());
- shuffle(options);
- $("choices").innerHTML="";
- options.forEach(c=>{
-  const b=document.createElement("button");b.className="choice";b.textContent=c;
-  b.addEventListener("click",()=>answer(b,c));$("choices").appendChild(b);
- });
-}
-function answer(button, chosen){
-  if(locked)return;
-  locked=true;
-  [...$("choices").children].forEach(b=>b.disabled=true);
+<meta name="theme-color" content="#dff4ff">
 
-  if(chosen===currentAnswer){
-    correctCount++;
-    $("message").textContent="恭喜您答對了！";
-    $("message").className="message good";
-  }else{
-    wrongCount++;
-    $("message").textContent="答錯了！正確答案是「"+currentAnswer+"」";
-    $("message").className="message bad";
+<title>彌勒真經｜猜字遊戲</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  padding:22px 14px;
+  font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;
+  background:linear-gradient(135deg,#dff4ff,#a8d8f0);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#493313;
+}
+
+.wrap{
+  width:min(100%,560px);
+}
+
+.card{
+  background:linear-gradient(145deg,#fff4c9,#f5d982);
+  border:3px solid #d5a63b;
+  border-radius:25px;
+  padding:30px 20px 26px;
+  box-shadow:0 9px 24px #547b8a55;
+  text-align:center;
+}
+
+h1{
+  font-size:clamp(25px,6vw,34px);
+  margin:0 0 7px;
+  color:#8b4c13;
+}
+
+.sub{
+  font-size:14px;
+  color:#765522;
+  margin-bottom:20px;
+}
+
+.stats{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+  font-weight:700;
+  color:#76501b;
+}
+
+.track{
+  height:11px;
+  background:#ead7a5;
+  border-radius:20px;
+  overflow:hidden;
+  margin-bottom:23px;
+}
+
+.bar{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#e7a52a,#bd7414);
+  transition:width .25s;
+}
+
+.question-label{
+  font-size:19px;
+  color:#805a21;
+  margin:8px 0 28px;
+}
+
+.verse{
+  font-size:clamp(27px,7vw,38px);
+  font-weight:800;
+  line-height:1.7;
+  letter-spacing:2px;
+  min-height:78px;
+  color:#5c3510;
+  word-break:break-word;
+}
+
+.blank{
+  display:inline-block;
+  min-width:1.15em;
+  color:#c34c20;
+  border-bottom:3px solid #c34c20;
+  margin:0 2px;
+}
+
+.hint{
+  font-size:17px;
+  color:#876b3d;
+  margin:18px 0 28px;
+}
+
+.choices{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:18px;
+}
+
+.choice{
+  border:2px solid #c58d2d;
+  border-radius:22px;
+  background:#fffaf0;
+  color:#70420e;
+  font-size:34px;
+  font-weight:800;
+  padding:24px 8px;
+  cursor:pointer;
+  box-shadow:0 3px 0 #d8b56c;
+  transition:background .2s,transform .2s;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+  pointer-events:auto;
+}
+
+.choice:active{
+  transform:scale(.96);
+}
+
+.choice:disabled{
+  cursor:default;
+  opacity:1;
+}
+
+/* 答對：綠色 */
+.choice.correct{
+  background:#b8f2c3;
+  border:3px solid #24813a;
+  color:#17652a;
+  transform:scale(1.04);
+  box-shadow:0 3px 0 #70bd7e;
+}
+
+/* 答錯：紅色 */
+.choice.wrong{
+  background:#ffcaca;
+  border:3px solid #d32626;
+  color:#b00000;
+  transform:scale(.96);
+}
+
+/* 鍵盤焦點 */
+.choice:focus-visible{
+  outline:4px solid #e7a52a;
+  outline-offset:3px;
+}
+
+.message{
+  min-height:40px;
+  margin:15px 0 8px;
+  font-weight:800;
+  font-size:19px;
+  line-height:1.5;
+}
+
+.good{
+  color:#24813a;
+}
+
+.bad{
+  color:#d32626;
+}
+
+.actions{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-top:48px;
+  flex-wrap:wrap;
+}
+
+.action{
+  border:0;
+  border-radius:18px;
+  padding:16px 30px;
+  font-size:21px;
+  font-weight:700;
+  cursor:pointer;
+  background:#8d5317;
+  color:white;
+  touch-action:manipulation;
+}
+
+.action.secondary{
+  background:#b88939;
+}
+
+.footer{
+  margin-top:22px;
+  font-size:14px;
+  color:#876b3d;
+  line-height:1.6;
+}
+
+.result{
+  display:none;
+}
+
+.result h2{
+  font-size:27px;
+  color:#8b4c13;
+}
+
+.result-score{
+  font-size:22px;
+  font-weight:800;
+  margin:18px 0;
+}
+
+@media(max-width:380px){
+  .card{
+    padding:20px 14px;
   }
 
-  // Show the feedback briefly, then move to the next question automatically.
-  setTimeout(()=>{index++;render();},1000);
+  .choice{
+    font-size:24px;
+    padding:22px 8px;
+  }
 }
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<main class="card">
+
+<section id="game">
+
+<h1>彌勒真經</h1>
+
+<div class="sub">猜字遊戲</div>
+
+<div class="stats">
+<span id="progress">第 1 / 74 題</span>
+</div>
+
+<div class="track">
+<div class="bar" id="bar"></div>
+</div>
+
+<div class="question-label">
+請選出空格中正確的字
+</div>
+
+<div class="verse" id="verse"></div>
+
+<div class="hint">
+每題缺少一個字，選出正確答案即可繼續
+</div>
+
+<div class="choices" id="choices"></div>
+
+<div class="message" id="message" aria-live="polite"></div>
+
+<div class="actions">
+<button type="button" class="action secondary" id="restart">
+重新開始
+</button>
+</div>
+
+<div class="footer" id="footer">
+共 74 題｜滿分 100 分｜答錯扣分
+</div>
+
+</section>
+
+<section class="result" id="result">
+
+<h1>彌勒真經</h1>
+
+<h2>遊戲完成！</h2>
+
+<div class="result-score" id="finalScore"></div>
+
+<p>您已完成全部經文題目，感謝參與</p>
+
+<div class="actions">
+<button type="button" class="action" id="playAgain">
+重新開始
+</button>
+</div>
+
+</section>
+
+</main>
+</div>
+
+<script>
+
+const verses = [
+"佛說彌勒救苦經",
+"彌勒下世不非輕",
+"領寶齊魯靈山地",
+"拈花印證考三乘",
+"落在中原三星地",
+"大證四川王桃心",
+"天眞收圓掛聖號",
+"等待時至點神兵",
+"雲雷震開戊己土",
+"天下神鬼不安寧",
+"親在仁天中華母",
+"九蓮聖教歸上乘",
+"天花老母垂玉線",
+"收圓顯化在古東",
+"南北兩極連宗緒",
+"混元古冊在中央",
+"老母降下通天竅",
+"無影山前對合同",
+"嬰兒要想歸家去",
+"持念當來彌勒經",
+"用心持念佛來救",
+"朵朵金蓮去超生",
+"識得西來白陽子",
+"鄉兒點鐵化成金",
+"每日志心常持念",
+"三災八難不來侵",
+"要想成佛勤禮拜",
+"常持聰明智慧心",
+"休聽邪人胡說話",
+"牢栓意馬念無生",
+"老母降下眞天咒",
+"用心持念有神通",
+"滿天星斗都下世",
+"五方列仙下天宮",
+"各方城隍來對號",
+"報事靈童察的清",
+"三官慈悲大帝主",
+"赦罪三曹救眾生",
+"救苦天尊來救世",
+"親點文部揭地神",
+"八大金剛來護法",
+"四位菩薩救眾生",
+"緊領三十六員將",
+"五百靈官緊隨跟",
+"扶助彌勒成大道",
+"保佑鄉兒得安寧",
+"北方眞武為將帥",
+"青臉紅髮顯神通",
+"扯起皂旗遮日月",
+"頭頂森羅七寶星",
+"威震北方為帥首",
+"速請諸惡掛甲兵",
+"搭救原人鄉兒女",
+"火光落地化為塵",
+"四海龍王來助道",
+"各駕祥雲去騰空",
+"十方天兵護佛駕",
+"保佑彌勒去成功",
+"紅陽了道歸家去",
+"轉到三陽彌勒尊",
+"無皇敕令記下生",
+"收伏南閻歸正宗",
+"來往造下眞言咒",
+"傳下當來大藏經",
+"嬰兒姹女常持念",
+"邪神不敢來近身",
+"持念一遍神通大",
+"持念兩遍得超生",
+"持念三遍神鬼怕",
+"魍魎邪魔化為塵",
+"修持劫內尋路徑",
+"念起真言歸佛令",
+"南無天元太保",
+"阿彌陀佛"
+];
+
+const distractorPool = [..."佛說彌勒救苦經下世不非輕領寶齊魯靈山地拈花印證考三乘落在中原三星大證四川王桃心天眞收圓掛聖號等待時至點神兵雲雷震開戊己土天下神鬼不安寧親在仁天中華母九蓮聖教歸上乘天花老母垂玉線收圓顯化古東南北兩極連宗緒混元古冊中央降下通天竅無影山前對合同嬰兒要想家去持念當來彌勒用心來救朵朵金蓮超生識得西來白陽子鄉兒點鐵化成金每日誌心常持三災八難侵成佛勤禮拜聰明智慧休聽邪人胡說話牢栓意馬無生真咒有神通滿星斗五方列仙宮各方城隍對號報事靈童察清三官慈悲帝主赦罪曹眾生天尊救世親點文部揭地神八大金剛護法四位菩薩緊領三十六員將五百靈官隨跟扶助大道保佑安寧北方武為帥青臉紅髮顯神通扯起皂旗遮日月頭頂森羅七寶星威震帥首速請諸惡掛甲兵搭救原人女火光落地化為塵四海龍王助道各駕祥雲騰空十方天兵護佛駕成功紅陽了道歸家轉到三陽尊無皇敕令記下生收伏南閻正宗來往造下言咒傳下大藏經姹女邪神不敢近身一遍兩遍三遍神鬼怕魍魎邪魔修持劫內尋路徑念起真言佛令南無天元太保阿彌陀佛"];
+
+let deck = [];
+let index = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let locked = false;
+let currentAnswer = "";
+
+const $ = id => document.getElementById(id);
+
+function shuffle(a){
+
+  for(let i=a.length-1;i>0;i--){
+
+    const j=Math.floor(Math.random()*(i+1));
+
+    [a[i],a[j]]=[a[j],a[i]];
+
+  }
+
+  return a;
+}
+
+/* 開始遊戲 */
+
+function start(){
+
+  deck=verses.map((v,i)=>({v,i}));
+
+  index=0;
+  correctCount=0;
+  wrongCount=0;
+  locked=false;
+
+  $("game").style.display="block";
+  $("result").style.display="none";
+
+  render();
+}
+
+/* 顯示題目 */
+
+function render(){
+
+  if(index>=deck.length){
+
+    finish();
+    return;
+
+  }
+
+  locked=false;
+
+  const sentence=deck[index].v;
+
+  const chars=Array.from(sentence);
+
+  const eligible=chars
+    .map((c,i)=>({c,i}))
+    .filter(x=>/[\u3400-\u9fff]/.test(x.c));
+
+  const pick=eligible[
+    Math.floor(Math.random()*eligible.length)
+  ];
+
+  currentAnswer=pick.c;
+
+  chars[pick.i]='<span class="blank">□</span>';
+
+  $("verse").innerHTML=chars.join("");
+
+  $("progress").textContent=
+    `第 ${index+1} / ${deck.length} 題`;
+
+  $("bar").style.width=
+    `${index/deck.length*100}%`;
+
+  $("message").textContent="";
+  $("message").className="message";
+
+  const options=[currentAnswer];
+
+  const pool=shuffle([
+    ...new Set(
+      distractorPool.filter(
+        c=>c!==currentAnswer && c.trim()!==""
+      )
+    )
+  ]);
+
+  while(options.length<4){
+
+    options.push(pool.pop());
+
+  }
+
+  shuffle(options);
+
+  $("choices").innerHTML="";
+
+  options.forEach(c=>{
+
+    const b=document.createElement("button");
+
+    b.type="button";
+    b.className="choice";
+    b.textContent=c;
+
+    b.addEventListener("click",()=>answer(b,c));
+
+    $("choices").appendChild(b);
+
+  });
+
+}
+
+/* 答題反應 */
+
+function answer(button,chosen){
+
+  if(locked)return;
+
+  locked=true;
+
+  const buttons=[
+    ...$("choices").children
+  ];
+
+  buttons.forEach(b=>{
+
+    b.disabled=true;
+
+    if(b.textContent===currentAnswer){
+
+      b.classList.add("correct");
+
+    }
+
+  });
+
+  if(chosen===currentAnswer){
+
+    correctCount++;
+
+    button.classList.add("correct");
+
+    $("message").textContent=
+      "🎉 恭喜您答對了！";
+
+    $("message").className=
+      "message good";
+
+  }else{
+
+    wrongCount++;
+
+    button.classList.add("wrong");
+
+    $("message").textContent=
+      "❌ 答錯了！正確答案是「"+
+      currentAnswer+"」";
+
+    $("message").className=
+      "message bad";
+
+  }
+
+  /* 顯示答案後，自動進入下一題 */
+
+  setTimeout(()=>{
+
+    index++;
+
+    render();
+
+  },1500);
+
+}
+
+/* 計算分數：每答錯一次扣1分 */
+
+function displayScore(){
+
+  return Math.max(0,100-wrongCount);
+
+}
+
+/* 完成遊戲 */
+
 function finish(){
- $("game").style.display="none";$("result").style.display="block";
- $("finalScore").textContent=`您的總分：${displayScore()} / 100 分`;
- $("bar").style.width="100%";
+
+  $("game").style.display="none";
+
+  $("result").style.display="block";
+
+  $("finalScore").textContent=
+    `您的總分：${displayScore()} / 100 分`;
+
+  $("bar").style.width="100%";
+
 }
+
+/* 重新開始 */
+
 $("restart").addEventListener("click",start);
+
 $("playAgain").addEventListener("click",start);
-try { start(); } catch (e) { document.getElementById("verse").textContent = "遊戲載入失敗，請重新整理頁面。"; console.error(e); }
+
+/* 啟動遊戲 */
+
+try{
+
+  start();
+
+}catch(e){
+
+  $("verse").textContent=
+    "遊戲載入失敗，請重新整理頁面。";
+
+  console.error(e);
+
+}
+
 </script>
+
 </body>
 </html>
